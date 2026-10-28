@@ -153,6 +153,23 @@ section { padding-block: clamp(56px, 8vw, 96px); }
 .svc p { margin: 0; color: var(--muted); max-width: 40rem; }
 .svc .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 
+/* Auctions */
+.auctions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.auc { border-top: 2px solid var(--ink); padding-top: 18px; display: grid; gap: 10px; align-content: start; }
+.auc-name { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 2rem; line-height: 1; }
+.auc p { margin: 0; color: var(--muted); }
+.auc .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.checker { margin-top: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 12px; }
+.checker label { font-weight: 600; }
+.checker-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.checker-row input {
+  flex: 1 1 18rem; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 12px;
+}
+.checker-row input:focus { outline: 2px solid var(--sea); outline-offset: 1px; border-color: var(--sea); }
+.chk-out { margin: 0; font-family: var(--font-mono); font-size: .92rem; min-height: 1.4em; overflow-wrap: anywhere; }
+.chk-out b { color: var(--sea); font-weight: 500; }
+
 /* FAQ */
 .faq { display: grid; gap: 0; border-top: 2px solid var(--ink); }
 .faq details { border-bottom: 1px solid var(--line); }
@@ -200,6 +217,7 @@ footer .contacts span b { color: var(--ink); font-weight: 600; font-family: var(
   .steps { grid-template-columns: minmax(0, 1fr); }
   .steps li, .steps li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
   .svc { grid-template-columns: minmax(0, 1fr); }
+  .auctions { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .nav a { display: none; }
 }
 @media (max-width: 520px) {
@@ -222,6 +240,7 @@ footer .contacts span b { color: var(--ink); font-weight: 600; font-family: var(
       <span class="brand-name">Bid<b>Drive</b></span>
     </a>
     <nav class="nav" aria-label="Main">
+      <a href="#auctions" data-t="nav_auctions"></a>
       <a href="#process" data-t="nav_process"></a>
       <a href="#services" data-t="nav_services"></a>
       <a href="#faq" data-t="nav_faq"></a>
@@ -275,6 +294,30 @@ footer .contacts span b { color: var(--ink); font-weight: 600; font-family: var(
         </div>
         <figcaption class="ticket-note" data-t="sample_note"></figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section id="auctions">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-t="auc_kicker"></p>
+        <h2 data-t="auc_title"></h2>
+        <p data-t="auc_lede"></p>
+      </div>
+      <div class="auctions">
+        <article class="auc"><div class="auc-name">Copart</div><p data-t="auc_copart"></p><div class="tags"><span class="chip" data-t="usa"></span><span class="chip" data-t="canada"></span></div></article>
+        <article class="auc"><div class="auc-name">IAAI</div><p data-t="auc_iaai"></p><div class="tags"><span class="chip" data-t="usa"></span><span class="chip" data-t="canada"></span></div></article>
+        <article class="auc"><div class="auc-name">Manheim</div><p data-t="auc_manheim"></p><div class="tags"><span class="chip" data-t="usa"></span><span class="chip">Clean title</span></div></article>
+      </div>
+      <div class="checker">
+        <label for="lot-url" data-t="chk_label"></label>
+        <div class="checker-row">
+          <input id="lot-url" inputmode="url" autocomplete="off" data-tp="chk_ph">
+          <button class="btn btn-ghost" type="button" id="lot-check" data-t="chk_btn"></button>
+        </div>
+        <p class="chk-out" id="lot-out" aria-live="polite"></p>
+        <div><button class="btn btn-primary" type="button" id="lot-use" hidden data-t="chk_use"></button></div>
+      </div>
     </div>
   </section>
 
@@ -399,25 +442,37 @@ const BIZ = { phone: '+995 5__ __ __ __', whatsapp: '', email: 'info@biddrive.ge
 
 const T = {
   ka: {
-    nav_process: 'როგორ მუშაობს', nav_services: 'სერვისები', nav_faq: 'კითხვები', nav_request: 'მოთხოვნა',
-    hero_kicker: 'მანქანების იმპორტი აშშ-დან და კანადიდან',
-    hero_title: 'ამერიკული აუქციონიდან <em>თქვენს ეზომდე</em>',
-    hero_lede: 'ვამოწმებთ მანქანას, ვბიჯავთ Copart-სა და IAAI-ზე, ვაზიდავთ ფოთამდე და ვაბაჟებთ. თქვენ მხოლოდ ბიუჯეტს გვეუბნებით.',
+    nav_auctions: 'აუქციონები', nav_process: 'როგორ მუშაობს', nav_services: 'სერვისები', nav_faq: 'კითხვები', nav_request: 'მოთხოვნა',
+    hero_kicker: 'აშშ-ისა და კანადის აუქციონები ერთ სივრცეში',
+    hero_title: 'ყველა აუქციონი <em>ერთ ადგილას</em>',
+    hero_lede: 'Copart, IAAI და Manheim ერთად: ვეძებთ შესაფერის ლოტს ყველა აუქციონზე, ვბიჯავთ, ვაზიდავთ ფოთამდე და ვაბაჟებთ. თქვენ მხოლოდ ბიუჯეტს გვეუბნებით.',
     cta_request: 'მოთხოვნის გაგზავნა', cta_process: 'როგორ მუშაობს',
     sources_label: 'ვმუშაობთ აუქციონებზე:',
     sample: 'ნიმუში', won: 'მოგებულია', odo: 'გარბენი', damage: 'დაზიანება', damage_v: 'წინა ნაწილი',
     title_doc: 'სათაური', auction: 'აუქციონი', poti: 'ფოთი',
     sample_note: 'ლოტის ნიმუში: ასე გამოიყურება ინფორმაცია, რომელსაც თითოეულ მანქანაზე ყიდვამდე მიიღებთ.',
+    auc_kicker: 'აუქციონები', auc_title: 'სამი აუქციონი, ერთი მოთხოვნა',
+    auc_lede: 'თითოეულ აუქციონზე ცალკე რეგისტრაცია და ძებნა არ გჭირდებათ. მოგვწერეთ, რა მანქანა გინდათ, და ვარიანტებს ყველა აუქციონიდან ერთად შეგირჩევთ.',
+    auc_copart: 'ონლაინ აუქციონი: დაზიანებული, სადაზღვევო და clean title მანქანები. ყველაზე დიდი არჩევანი.',
+    auc_iaai: 'Insurance Auto Auctions: ძირითადად სადაზღვევო კომპანიების მანქანები, ხშირად დაბალ ფასად.',
+    auc_manheim: 'დილერული აუქციონი: ნახმარი მანქანები დილერებისგან, ლიზინგიდან და ავტოპარკებიდან.',
+    usa: 'აშშ', canada: 'კანადა',
+    chk_label: 'უკვე ნახეთ მანქანა? ჩასვით ლოტის ბმული ნებისმიერი აუქციონიდან',
+    chk_ph: 'მაგ. https://www.copart.com/lot/12345678', chk_btn: 'შემოწმება',
+    chk_found: 'აუქციონი: <b>{a}</b>{lot}', chk_lot: ' · ლოტი: <b>{n}</b>',
+    chk_num: 'ლოტის ნომერი: <b>{n}</b>. აუქციონი კომენტარში მიუთითეთ.',
+    chk_bad: 'ბმული ვერ ამოვიცანით. ჩასვით Copart-ის, IAAI-ს ან Manheim-ის ლოტის ბმული ან ნომერი.',
+    chk_use: 'ამ ლოტზე მოთხოვნა',
     process_kicker: 'პროცესი', process_title: 'ექვსი ნაბიჯი აუქციონიდან ჩაბარებამდე',
     process_lede: 'ყოველ ეტაპზე იცით, სად არის მანქანა და რა ხარჯი რჩება.',
     s1_t: 'კონსულტაცია', s1_p: 'ვადგენთ ბიუჯეტს, სასურველ მოდელს და მაქსიმალურ ფასს, რომელზე მეტსაც არ ვბიჯავთ.',
-    s2_t: 'შერჩევა და VIN შემოწმება', s2_p: 'ვარჩევთ ლოტებს, ვამოწმებთ ისტორიას, ფოტოებს და დაზიანებას. საბოლოო არჩევანი თქვენია.',
+    s2_t: 'შერჩევა და VIN შემოწმება', s2_p: 'ლოტებს ვეძებთ Copart-ზე, IAAI-სა და Manheim-ზე ერთდროულად, ვამოწმებთ ისტორიას, ფოტოებს და დაზიანებას. საბოლოო არჩევანი თქვენია.',
     s3_t: 'ბიჯი აუქციონზე', s3_p: 'ვბიჯავთ თქვენ მიერ დადგენილ ლიმიტში. თუ ფასი გადააჭარბებს, ლოტს ვტოვებთ და ვეძებთ შემდეგს.',
     s4_t: 'გადახდა და პორტამდე', s4_p: 'იხდით აუქციონზე, ჩვენ მანქანას ეზოდან აშშ-ის პორტამდე ვაზიდავთ.',
     s5_t: 'საზღვაო გადაზიდვა', s5_p: 'მანქანა გემით ფოთის პორტამდე მოდის. ვადა დამოკიდებულია პორტზე და გემის გრაფიკზე.',
     s6_t: 'განბაჟება და ჩაბარება', s6_p: 'ვაბაჟებთ, ვამზადებთ დოკუმენტებს და მანქანას გადმოგცემთ.',
     svc_kicker: 'სერვისები', svc_title: 'ყველაფერი, რაც მანქანის ჩამოყვანას სჭირდება',
-    v1_t: 'ყიდვა აუქციონზე', v1_p: 'ვბიჯავთ ჩვენი ანგარიშით აშშ-ისა და კანადის აუქციონებზე. აუქციონზე რეგისტრაცია არ გჭირდებათ.',
+    v1_t: 'ყიდვა ნებისმიერ აუქციონზე', v1_p: 'ერთი მოთხოვნით ვეძებთ და ვბიჯავთ აშშ-ისა და კანადის რამდენიმე აუქციონზე. თითოეულზე ცალკე რეგისტრაცია არ გჭირდებათ.',
     v2_t: 'VIN-ის ისტორია', v2_p: 'ყიდვამდე ვამოწმებთ ავარიებს, გარბენს და სათაურის სტატუსს, რომ იცოდეთ, რას იძენთ.',
     v3_t: 'ტრანსპორტირება', v3_p: 'ეზოდან პორტამდე სახმელეთო გადაზიდვა და გემით ფოთამდე, RoRo ან კონტეინერით.',
     container: 'კონტეინერი',
@@ -445,25 +500,37 @@ const T = {
     foot_city: 'თბილისი, საქართველო', foot_phone: 'ტელეფონი'
   },
   en: {
-    nav_process: 'How it works', nav_services: 'Services', nav_faq: 'FAQ', nav_request: 'Request',
-    hero_kicker: 'Car import from the USA and Canada',
-    hero_title: 'From a US auction <em>to your driveway</em>',
-    hero_lede: 'We check the car, bid on Copart and IAAI, ship it to Poti and clear customs. You set the budget.',
+    nav_auctions: 'Auctions', nav_process: 'How it works', nav_services: 'Services', nav_faq: 'FAQ', nav_request: 'Request',
+    hero_kicker: 'US and Canadian auctions in one place',
+    hero_title: 'Every auction <em>in one place</em>',
+    hero_lede: 'Copart, IAAI and Manheim together: we search every auction for the right lot, bid, ship it to Poti and clear customs. You set the budget.',
     cta_request: 'Send a request', cta_process: 'How it works',
     sources_label: 'Auctions we buy at:',
     sample: 'Sample', won: 'Won', odo: 'Odometer', damage: 'Damage', damage_v: 'Front end',
     title_doc: 'Title', auction: 'Auction', poti: 'Poti',
     sample_note: 'Sample lot: this is the information you get for every car before buying.',
+    auc_kicker: 'Auctions', auc_title: 'Three auctions, one request',
+    auc_lede: 'No need to register and search on each auction separately. Tell us which car you want and we shortlist options from all auctions together.',
+    auc_copart: 'Online auction for damaged, insurance and clean-title cars. The widest selection.',
+    auc_iaai: 'Insurance Auto Auctions: mostly cars from insurance companies, often at lower prices.',
+    auc_manheim: 'Dealer auction: used cars from dealers, leases and fleets.',
+    usa: 'USA', canada: 'Canada',
+    chk_label: 'Already found a car? Paste the lot link from any auction',
+    chk_ph: 'e.g. https://www.copart.com/lot/12345678', chk_btn: 'Check',
+    chk_found: 'Auction: <b>{a}</b>{lot}', chk_lot: ' · Lot: <b>{n}</b>',
+    chk_num: 'Lot number: <b>{n}</b>. Mention the auction in the comment.',
+    chk_bad: 'We could not recognise this link. Paste a Copart, IAAI or Manheim lot link or number.',
+    chk_use: 'Request this lot',
     process_kicker: 'Process', process_title: 'Six steps from auction to handover',
     process_lede: 'At every stage you know where the car is and what costs remain.',
     s1_t: 'Consultation', s1_p: 'We agree on your budget, the model you want and the maximum price we will never bid above.',
-    s2_t: 'Selection and VIN check', s2_p: 'We shortlist lots and check history, photos and damage. The final choice is yours.',
+    s2_t: 'Selection and VIN check', s2_p: 'We search Copart, IAAI and Manheim at the same time and check history, photos and damage. The final choice is yours.',
     s3_t: 'Bidding', s3_p: 'We bid within your limit. If the price goes higher, we let the lot go and find the next one.',
     s4_t: 'Payment and inland transport', s4_p: 'You pay the auction, and we move the car from the yard to a US port.',
     s5_t: 'Ocean shipping', s5_p: 'The car sails to the port of Poti. Timing depends on the port and the vessel schedule.',
     s6_t: 'Customs and handover', s6_p: 'We clear customs, prepare the documents and hand the car over to you.',
     svc_kicker: 'Services', svc_title: 'Everything it takes to bring a car home',
-    v1_t: 'Auction buying', v1_p: 'We bid through our own account at US and Canadian auctions. You do not need to register with the auction.',
+    v1_t: 'Buying at any auction', v1_p: 'One request covers several US and Canadian auctions: we search and bid for you. You do not need to register with each one.',
     v2_t: 'VIN history', v2_p: 'Before buying we check accidents, mileage and title status, so you know what you are getting.',
     v3_t: 'Shipping', v3_p: 'Inland transport from the yard to the port, then by sea to Poti, RoRo or in a container.',
     container: 'Container',
@@ -508,7 +575,41 @@ function render() {
   document.getElementById('c-phone').textContent = BIZ.phone;
   document.getElementById('c-mail').textContent = BIZ.email;
   if (!document.getElementById('f-result').hidden) buildMessage();
+  showLot();
 }
+
+// Lot link checker: recognises which auction a link belongs to.
+let lotInfo = null;
+function detectLot(raw) {
+  const u = raw.trim();
+  if (!u) return null;
+  const num = re => { const m = u.match(re); return m ? m[1] : null; };
+  if (/copart\./i.test(u)) return { a: 'Copart', n: num(/lot\/(\d{5,})/i) || num(/(\d{7,9})/) };
+  if (/iaai\./i.test(u)) return { a: 'IAAI', n: num(/VehicleDetail\/(\d+)/i) || num(/itemid=(\d+)/i) || num(/(\d{7,9})/) };
+  if (/manheim\./i.test(u)) return { a: 'Manheim', n: null };
+  if (/^\d{5,9}$/.test(u)) return { a: null, n: u };
+  return { bad: true };
+}
+function showLot() {
+  const out = document.getElementById('lot-out');
+  const use = document.getElementById('lot-use');
+  const d = T[lang];
+  if (!lotInfo) { out.innerHTML = ''; use.hidden = true; return; }
+  if (lotInfo.bad) { out.textContent = d.chk_bad; use.hidden = true; return; }
+  if (lotInfo.a) out.innerHTML = d.chk_found.replace('{a}', lotInfo.a).replace('{lot}', lotInfo.n ? d.chk_lot.replace('{n}', lotInfo.n) : '');
+  else out.innerHTML = d.chk_num.replace('{n}', lotInfo.n);
+  use.hidden = false;
+}
+function checkLot() { lotInfo = detectLot(document.getElementById('lot-url').value); showLot(); }
+document.getElementById('lot-check').addEventListener('click', checkLot);
+document.getElementById('lot-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkLot(); } });
+document.getElementById('lot-use').addEventListener('click', () => {
+  const raw = document.getElementById('lot-url').value.trim();
+  const label = [lotInfo.a, lotInfo.n].filter(Boolean).join(' ');
+  document.getElementById('f-lot').value = /^https?:/i.test(raw) && label ? `${label} · ${raw}` : raw;
+  document.getElementById('request').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('f-name').focus({ preventScroll: true });
+});
 
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang;
