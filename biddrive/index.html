@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BidDrive</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="BidDrive — მანქანების იმპორტი აშშ-ისა და კანადის აუქციონებიდან საქართველოში.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Sans+Georgian:wdth,wght@62.5..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an auction "lot sheet" — hero copy beside a sample lot ticket, then the route from auction yard to Poti as a numbered process, services as a ruled list, a bid-slip request form. */
+:root {
+  --bg: #eef1f2;
+  --surface: #ffffff;
+  --ink: #14212a;
+  --muted: #4d5c66;
+  --line: #c8d1d6;
+  --accent: #f2b705;
+  --accent-ink: #1a1400;
+  --sea: #1d6a73;
+  --font-display: "Archivo", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-body: "Archivo", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans Georgian", ui-monospace, monospace;
+  --radius: 6px;
+  --wrap: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151a; --surface: #15212a; --ink: #e4ebee; --muted: #9aabb5;
+    --line: #2b3b46; --accent: #f2b705; --accent-ink: #1a1400; --sea: #5bb8c2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151a; --surface: #15212a; --ink: #e4ebee; --muted: #9aabb5;
+  --line: #2b3b46; --accent: #f2b705; --accent-ink: #1a1400; --sea: #5bb8c2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 75%; line-height: 1.05; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 800; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: .8rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--sea); margin: 0 0 .75rem;
+}
+section { padding-block: clamp(56px, 8vw, 96px); }
+.section-head { display: grid; gap: .5rem; max-width: 40rem; margin-bottom: 2.5rem; }
+.section-head p { color: var(--muted); margin: 0; }
+
+/* Header */
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.05rem;
+}
+.brand-name { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; letter-spacing: .01em; }
+.brand-name b { color: var(--sea); font-weight: 800; }
+.nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--muted); font-size: .95rem; }
+.nav a:hover { color: var(--ink); }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.lang button {
+  font: 500 .8rem var(--font-mono); background: none; border: 0; color: var(--muted);
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Hero */
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 6.5vw, 4.6rem); font-weight: 800; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--accent) 62% 92%, transparent 92%); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 34rem; margin: 1.25rem 0 2rem; }
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 600 1rem var(--font-body); padding: 13px 22px; border-radius: var(--radius); border: 1.5px solid var(--ink);
+}
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-primary:hover { filter: brightness(.95); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--surface); }
+.sources { margin-top: 2.25rem; display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: .9rem; }
+.sources span.src { font-family: var(--font-mono); font-weight: 500; color: var(--ink); border-bottom: 1.5px solid var(--line); }
+
+/* Lot ticket */
+.ticket {
+  position: relative; overflow: clip; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  font-family: var(--font-mono); font-size: .9rem; box-shadow: 0 18px 40px -24px rgba(20, 33, 42, .45);
+}
+.ticket-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; gap: 12px; }
+.lot-no { font-weight: 500; letter-spacing: .04em; }
+.chip {
+  font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line);
+  color: var(--muted); padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono);
+}
+.perf { position: relative; border-top: 2px dashed var(--line); margin: 0 14px; }
+.perf::before, .perf::after {
+  content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.perf::before { left: -26px; clip-path: inset(0 0 0 50%); }
+.perf::after { right: -26px; clip-path: inset(0 50% 0 0); }
+.ticket-body { padding: 18px 20px 22px; display: grid; gap: 14px; }
+.car { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+.specs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.specs dt { color: var(--muted); }
+.specs dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.route-line { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--sea); font-weight: 500; }
+.route-line .bar { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--sea) 0 8px, transparent 8px 14px); }
+.car-row { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.stamp {
+  transform: rotate(-6deg); flex: none;
+  border: 3px solid var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 16%, transparent);
+  padding: 4px 12px; border-radius: 6px; font-family: var(--font-display); font-stretch: 75%; font-weight: 800;
+  font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.ticket-note { font-family: var(--font-body); font-size: .8rem; color: var(--muted); margin: 10px 4px 0; }
+
+/* Process */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: step; border-top: 2px solid var(--ink); }
+.steps li { counter-increment: step; padding: 22px 22px 26px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; align-content: start; }
+.steps li:not(:nth-child(3n+1)) { padding-left: 22px; border-left: 1px solid var(--line); }
+.steps li::before {
+  content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: .85rem; color: var(--sea); font-weight: 500;
+}
+.steps h3 { font-size: 1.35rem; font-weight: 700; }
+.steps p { margin: 0; color: var(--muted); }
+
+/* Services */
+.services { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 2px solid var(--ink); }
+.svc { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 8px 32px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.svc h3 { font-size: 1.35rem; font-weight: 700; }
+.svc p { margin: 0; color: var(--muted); max-width: 40rem; }
+.svc .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+/* FAQ */
+.faq { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  cursor: pointer; list-style: none; padding: 18px 0; display: flex; justify-content: space-between; gap: 16px;
+  font-weight: 600; font-size: 1.08rem;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--sea); font-size: 1.2rem; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 20px; color: var(--muted); max-width: 46rem; }
+
+/* Request form */
+.request { background: var(--ink); color: var(--bg); }
+.request .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+.request .eyebrow { color: var(--accent); }
+.request .section-head p { color: color-mix(in srgb, var(--bg) 72%, var(--ink)); }
+.slip { background: var(--surface); color: var(--ink); border-radius: 10px; padding: clamp(20px, 3vw, 32px); display: grid; gap: 16px; }
+.slip .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-size: .85rem; font-weight: 600; }
+.field .hint { font-weight: 400; color: var(--muted); }
+.field input, .field select, .field textarea {
+  font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 11px 12px; width: 100%;
+}
+.field textarea { min-height: 96px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--sea); outline-offset: 1px; border-color: var(--sea); }
+.error { color: #b42318; font-size: .85rem; min-height: 1.2em; margin: 0; }
+:root[data-theme="dark"] .error { color: #ff8a7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .error { color: #ff8a7a; } }
+.result { border: 1.5px dashed var(--sea); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+.result pre { margin: 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: .85rem; overflow-wrap: anywhere; }
+.result .ctas { gap: 10px; }
+.result .btn { padding: 10px 16px; font-size: .95rem; }
+
+/* Footer */
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 32px; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; color: var(--muted); font-size: .92rem; }
+footer .contacts { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+footer .contacts span b { color: var(--ink); font-weight: 600; font-family: var(--font-mono); }
+
+@media (max-width: 860px) {
+  .hero .wrap, .request .wrap { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps li, .steps li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
+  .svc { grid-template-columns: minmax(0, 1fr); }
+  .nav a { display: none; }
+}
+@media (max-width: 520px) {
+  .slip .row { grid-template-columns: minmax(0, 1fr); }
+  .stamp { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp { animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) .3s both; }
+  @keyframes stamp { from { transform: rotate(-6deg) scale(1.3); opacity: .2; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+}
+</style>
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="BidDrive">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-name">Bid<b>Drive</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#process" data-t="nav_process"></a>
+      <a href="#services" data-t="nav_services"></a>
+      <a href="#faq" data-t="nav_faq"></a>
+      <a href="#request" data-t="nav_request"></a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-ka" data-lang="ka" aria-pressed="true">ქარ</button>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" data-t="hero_kicker"></p>
+        <h1 data-t="hero_title" data-html></h1>
+        <p class="lede" data-t="hero_lede"></p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#request" data-t="cta_request"></a>
+          <a class="btn btn-ghost" href="#process" data-t="cta_process"></a>
+        </div>
+        <div class="sources">
+          <span data-t="sources_label"></span>
+          <span class="src">Copart</span><span class="src">IAAI</span><span class="src">Manheim</span>
+        </div>
+      </div>
+
+      <figure style="margin:0">
+        <div class="ticket" aria-label="Sample auction lot">
+          <div class="ticket-head">
+            <span class="lot-no">LOT 5•••••21</span>
+            <span class="chip" data-t="sample"></span>
+          </div>
+          <div class="perf" aria-hidden="true"></div>
+          <div class="ticket-body">
+            <div class="car-row">
+              <div class="car">2019 Toyota Camry SE</div>
+              <span class="stamp" data-t="won"></span>
+            </div>
+            <dl class="specs">
+              <dt>VIN</dt><dd>4T1B11HK•KU••••••</dd>
+              <dt data-t="odo"></dt><dd>48,210 mi · 77,586 km</dd>
+              <dt data-t="damage"></dt><dd data-t="damage_v"></dd>
+              <dt data-t="title_doc"></dt><dd>Salvage · NJ</dd>
+              <dt data-t="auction"></dt><dd>Copart · New Jersey</dd>
+            </dl>
+            <div class="route-line"><span>Newark, NJ</span><span class="bar" aria-hidden="true"></span><span data-t="poti"></span></div>
+          </div>
+        </div>
+        <figcaption class="ticket-note" data-t="sample_note"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-t="process_kicker"></p>
+        <h2 data-t="process_title"></h2>
+        <p data-t="process_lede"></p>
+      </div>
+      <ol class="steps">
+        <li><h3 data-t="s1_t"></h3><p data-t="s1_p"></p></li>
+        <li><h3 data-t="s2_t"></h3><p data-t="s2_p"></p></li>
+        <li><h3 data-t="s3_t"></h3><p data-t="s3_p"></p></li>
+        <li><h3 data-t="s4_t"></h3><p data-t="s4_p"></p></li>
+        <li><h3 data-t="s5_t"></h3><p data-t="s5_p"></p></li>
+        <li><h3 data-t="s6_t"></h3><p data-t="s6_p"></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-t="svc_kicker"></p>
+        <h2 data-t="svc_title"></h2>
+      </div>
+      <div class="services">
+        <div class="svc"><h3 data-t="v1_t"></h3><div><p data-t="v1_p"></p><div class="tags"><span class="chip">Copart</span><span class="chip">IAAI</span><span class="chip">Manheim</span></div></div></div>
+        <div class="svc"><h3 data-t="v2_t"></h3><div><p data-t="v2_p"></p><div class="tags"><span class="chip">Carfax</span><span class="chip">AutoCheck</span></div></div></div>
+        <div class="svc"><h3 data-t="v3_t"></h3><div><p data-t="v3_p"></p><div class="tags"><span class="chip">RoRo</span><span class="chip" data-t="container"></span></div></div></div>
+        <div class="svc"><h3 data-t="v4_t"></h3><div><p data-t="v4_p"></p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-t="faq_kicker"></p>
+        <h2 data-t="faq_title"></h2>
+      </div>
+      <div class="faq">
+        <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+        <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+        <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+        <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="request" class="request">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow" data-t="req_kicker"></p>
+        <h2 data-t="req_title"></h2>
+        <p data-t="req_lede"></p>
+      </div>
+      <form class="slip" id="req-form" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="f-name" data-t="f_name"></label>
+            <input id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-phone" data-t="f_phone"></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+995 5__ __ __ __" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-car" data-t="f_car"></label>
+            <input id="f-car" name="car" data-tp="f_car_ph">
+          </div>
+          <div class="field">
+            <label for="f-budget" data-t="f_budget"></label>
+            <select id="f-budget" name="budget">
+              <option value="" data-t="b0"></option>
+              <option value="5000-" data-t="b1"></option>
+              <option value="5000-10000" data-t="b2"></option>
+              <option value="10000-20000" data-t="b3"></option>
+              <option value="20000+" data-t="b4"></option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-lot"><span data-t="f_lot"></span> <span class="hint" data-t="optional"></span></label>
+          <input id="f-lot" name="lot" data-tp="f_lot_ph">
+        </div>
+        <div class="field">
+          <label for="f-note"><span data-t="f_note"></span> <span class="hint" data-t="optional"></span></label>
+          <textarea id="f-note" name="note"></textarea>
+        </div>
+        <p class="error" id="f-error" role="alert"></p>
+        <div><button class="btn btn-primary" type="submit" id="f-submit" data-t="f_submit"></button></div>
+        <div class="result" id="f-result" hidden>
+          <strong data-t="r_title"></strong>
+          <pre id="f-text"></pre>
+          <div class="ctas">
+            <a class="btn btn-primary" id="f-wa" target="_blank" rel="noopener" data-t="r_wa"></a>
+            <button class="btn btn-ghost" type="button" id="f-copy" data-t="r_copy"></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 BidDrive · <span data-t="foot_city"></span></span>
+    <div class="contacts">
+      <span><span data-t="foot_phone"></span>: <b id="c-phone"></b></span>
+      <span>E-mail: <b id="c-mail"></b></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Business contacts: replace with the real ones before going live.
+const BIZ = { phone: '+995 5__ __ __ __', whatsapp: '', email: 'info@biddrive.ge' };
+
+const T = {
+  ka: {
+    nav_process: 'როგორ მუშაობს', nav_services: 'სერვისები', nav_faq: 'კითხვები', nav_request: 'მოთხოვნა',
+    hero_kicker: 'მანქანების იმპორტი აშშ-დან და კანადიდან',
+    hero_title: 'ამერიკული აუქციონიდან <em>თქვენს ეზომდე</em>',
+    hero_lede: 'ვამოწმებთ მანქანას, ვბიჯავთ Copart-სა და IAAI-ზე, ვაზიდავთ ფოთამდე და ვაბაჟებთ. თქვენ მხოლოდ ბიუჯეტს გვეუბნებით.',
+    cta_request: 'მოთხოვნის გაგზავნა', cta_process: 'როგორ მუშაობს',
+    sources_label: 'ვმუშაობთ აუქციონებზე:',
+    sample: 'ნიმუში', won: 'მოგებულია', odo: 'გარბენი', damage: 'დაზიანება', damage_v: 'წინა ნაწილი',
+    title_doc: 'სათაური', auction: 'აუქციონი', poti: 'ფოთი',
+    sample_note: 'ლოტის ნიმუში: ასე გამოიყურება ინფორმაცია, რომელსაც თითოეულ მანქანაზე ყიდვამდე მიიღებთ.',
+    process_kicker: 'პროცესი', process_title: 'ექვსი ნაბიჯი აუქციონიდან ჩაბარებამდე',
+    process_lede: 'ყოველ ეტაპზე იცით, სად არის მანქანა და რა ხარჯი რჩება.',
+    s1_t: 'კონსულტაცია', s1_p: 'ვადგენთ ბიუჯეტს, სასურველ მოდელს და მაქსიმალურ ფასს, რომელზე მეტსაც არ ვბიჯავთ.',
+    s2_t: 'შერჩევა და VIN შემოწმება', s2_p: 'ვარჩევთ ლოტებს, ვამოწმებთ ისტორიას, ფოტოებს და დაზიანებას. საბოლოო არჩევანი თქვენია.',
+    s3_t: 'ბიჯი აუქციონზე', s3_p: 'ვბიჯავთ თქვენ მიერ დადგენილ ლიმიტში. თუ ფასი გადააჭარბებს, ლოტს ვტოვებთ და ვეძებთ შემდეგს.',
+    s4_t: 'გადახდა და პორტამდე', s4_p: 'იხდით აუქციონზე, ჩვენ მანქანას ეზოდან აშშ-ის პორტამდე ვაზიდავთ.',
+    s5_t: 'საზღვაო გადაზიდვა', s5_p: 'მანქანა გემით ფოთის პორტამდე მოდის. ვადა დამოკიდებულია პორტზე და გემის გრაფიკზე.',
+    s6_t: 'განბაჟება და ჩაბარება', s6_p: 'ვაბაჟებთ, ვამზადებთ დოკუმენტებს და მანქანას გადმოგცემთ.',
+    svc_kicker: 'სერვისები', svc_title: 'ყველაფერი, რაც მანქანის ჩამოყვანას სჭირდება',
+    v1_t: 'ყიდვა აუქციონზე', v1_p: 'ვბიჯავთ ჩვენი ანგარიშით აშშ-ისა და კანადის აუქციონებზე. აუქციონზე რეგისტრაცია არ გჭირდებათ.',
+    v2_t: 'VIN-ის ისტორია', v2_p: 'ყიდვამდე ვამოწმებთ ავარიებს, გარბენს და სათაურის სტატუსს, რომ იცოდეთ, რას იძენთ.',
+    v3_t: 'ტრანსპორტირება', v3_p: 'ეზოდან პორტამდე სახმელეთო გადაზიდვა და გემით ფოთამდე, RoRo ან კონტეინერით.',
+    container: 'კონტეინერი',
+    v4_t: 'განბაჟება და დოკუმენტები', v4_p: 'ფოთში ვაბაჟებთ მანქანას და ვამზადებთ რეგისტრაციისთვის საჭირო საბუთებს.',
+    faq_kicker: 'კითხვები', faq_title: 'ხშირად დასმული კითხვები',
+    q1: 'რა შედის საბოლოო ფასში?',
+    a1: 'მანქანის ფასი აუქციონზე, აუქციონის საკომისიო, ტრანსპორტირება პორტამდე, საზღვაო გადაზიდვა, განბაჟება და ჩვენი მომსახურება. განბაჟების ხარჯი დამოკიდებულია ძრავის მოცულობასა და მანქანის ასაკზე. კონკრეტული ლოტისთვის სრულ ხარჯთაღრიცხვას ბიჯამდე მოგიმზადებთ.',
+    q2: 'რამდენ ხანში ჩამოვა მანქანა?',
+    a2: 'ვადა დამოკიდებულია ლოტის მდებარეობაზე, აშშ-ის პორტზე და გემის გრაფიკზე. სავარაუდო ვადას ლოტის არჩევისას გეტყვით და გზაში მანქანის სტატუსს გაცნობებთ.',
+    q3: 'რას ნიშნავს Clean და Salvage სათაური?',
+    a3: 'Clean title ნიშნავს, რომ მანქანა სადაზღვევოს არ ჩამოუწერია. Salvage title-ს მანქანა სადაზღვევომ სრულ ზარალად ჩამოწერა: ის ხშირად იაფია, მაგრამ შეკეთება სჭირდება. ორივე ვარიანტის რისკებს შერჩევისას აგიხსნით.',
+    q4: 'შემიძლია მანქანა თავად ავარჩიო?',
+    a4: 'დიახ. გამოგვიგზავნეთ ლოტის ბმული ან ნომერი, შევამოწმებთ და ბიჯს თქვენ მიერ დადგენილ ლიმიტში დავდებთ.',
+    req_kicker: 'მოთხოვნა', req_title: 'მოგვწერეთ, რა მანქანა გინდათ',
+    req_lede: 'შეავსეთ ფორმა და გამოგვიგზავნეთ WhatsApp-ით. ვარიანტებს და სავარაუდო ხარჯს მოგწერთ.',
+    f_name: 'სახელი', f_phone: 'ტელეფონი', f_car: 'სასურველი მანქანა', f_car_ph: 'მაგ. Toyota Camry, 2018–2020',
+    f_budget: 'ბიუჯეტი (USD)', b0: 'აირჩიეთ', b1: '5,000-მდე', b2: '5,000 – 10,000', b3: '10,000 – 20,000', b4: '20,000-ზე მეტი',
+    f_lot: 'ლოტის ბმული ან ნომერი', f_lot_ph: 'copart.com/lot/…', optional: '(არასავალდებულო)',
+    f_note: 'კომენტარი', f_submit: 'მოთხოვნის მომზადება',
+    err: 'შეიყვანეთ სახელი და ტელეფონი, რომ დაგიკავშირდეთ.',
+    r_title: 'მოთხოვნა მზადაა. გამოგვიგზავნეთ WhatsApp-ით ან დააკოპირეთ ტექსტი.',
+    r_wa: 'WhatsApp-ით გაგზავნა', r_copy: 'კოპირება', r_copied: 'დაკოპირდა',
+    m_head: 'გამარჯობა, BidDrive! მოთხოვნა მანქანის ჩამოყვანაზე:',
+    m_name: 'სახელი', m_phone: 'ტელეფონი', m_car: 'მანქანა', m_budget: 'ბიუჯეტი', m_lot: 'ლოტი', m_note: 'კომენტარი',
+    foot_city: 'თბილისი, საქართველო', foot_phone: 'ტელეფონი'
+  },
+  en: {
+    nav_process: 'How it works', nav_services: 'Services', nav_faq: 'FAQ', nav_request: 'Request',
+    hero_kicker: 'Car import from the USA and Canada',
+    hero_title: 'From a US auction <em>to your driveway</em>',
+    hero_lede: 'We check the car, bid on Copart and IAAI, ship it to Poti and clear customs. You set the budget.',
+    cta_request: 'Send a request', cta_process: 'How it works',
+    sources_label: 'Auctions we buy at:',
+    sample: 'Sample', won: 'Won', odo: 'Odometer', damage: 'Damage', damage_v: 'Front end',
+    title_doc: 'Title', auction: 'Auction', poti: 'Poti',
+    sample_note: 'Sample lot: this is the information you get for every car before buying.',
+    process_kicker: 'Process', process_title: 'Six steps from auction to handover',
+    process_lede: 'At every stage you know where the car is and what costs remain.',
+    s1_t: 'Consultation', s1_p: 'We agree on your budget, the model you want and the maximum price we will never bid above.',
+    s2_t: 'Selection and VIN check', s2_p: 'We shortlist lots and check history, photos and damage. The final choice is yours.',
+    s3_t: 'Bidding', s3_p: 'We bid within your limit. If the price goes higher, we let the lot go and find the next one.',
+    s4_t: 'Payment and inland transport', s4_p: 'You pay the auction, and we move the car from the yard to a US port.',
+    s5_t: 'Ocean shipping', s5_p: 'The car sails to the port of Poti. Timing depends on the port and the vessel schedule.',
+    s6_t: 'Customs and handover', s6_p: 'We clear customs, prepare the documents and hand the car over to you.',
+    svc_kicker: 'Services', svc_title: 'Everything it takes to bring a car home',
+    v1_t: 'Auction buying', v1_p: 'We bid through our own account at US and Canadian auctions. You do not need to register with the auction.',
+    v2_t: 'VIN history', v2_p: 'Before buying we check accidents, mileage and title status, so you know what you are getting.',
+    v3_t: 'Shipping', v3_p: 'Inland transport from the yard to the port, then by sea to Poti, RoRo or in a container.',
+    container: 'Container',
+    v4_t: 'Customs and paperwork', v4_p: 'We clear the car through customs in Poti and prepare the documents needed for registration.',
+    faq_kicker: 'FAQ', faq_title: 'Frequently asked questions',
+    q1: 'What is included in the final price?',
+    a1: 'The auction price, the auction fee, inland transport, ocean shipping, customs clearance and our service fee. Customs costs depend on engine size and the car’s age. We prepare a full cost estimate for a specific lot before bidding.',
+    q2: 'How long does delivery take?',
+    a2: 'It depends on where the lot is, the US port and the vessel schedule. We give you an estimate when you choose a lot and keep you updated on the car’s status on the way.',
+    q3: 'What do Clean and Salvage title mean?',
+    a3: 'A clean title means the car has not been written off by an insurer. A salvage title means the insurer declared it a total loss: it is often cheaper but needs repair. We explain the risks of both when you choose.',
+    q4: 'Can I pick the car myself?',
+    a4: 'Yes. Send us the lot link or number, we check it and bid within the limit you set.',
+    req_kicker: 'Request', req_title: 'Tell us which car you want',
+    req_lede: 'Fill in the form and send it to us on WhatsApp. We will reply with options and an estimated cost.',
+    f_name: 'Name', f_phone: 'Phone', f_car: 'Car you want', f_car_ph: 'e.g. Toyota Camry, 2018–2020',
+    f_budget: 'Budget (USD)', b0: 'Choose', b1: 'Up to 5,000', b2: '5,000 – 10,000', b3: '10,000 – 20,000', b4: 'Over 20,000',
+    f_lot: 'Lot link or number', f_lot_ph: 'copart.com/lot/…', optional: '(optional)',
+    f_note: 'Comment', f_submit: 'Prepare request',
+    err: 'Enter your name and phone so we can reach you.',
+    r_title: 'Your request is ready. Send it on WhatsApp or copy the text.',
+    r_wa: 'Send on WhatsApp', r_copy: 'Copy', r_copied: 'Copied',
+    m_head: 'Hello BidDrive! A request to import a car:',
+    m_name: 'Name', m_phone: 'Phone', m_car: 'Car', m_budget: 'Budget', m_lot: 'Lot', m_note: 'Comment',
+    foot_city: 'Tbilisi, Georgia', foot_phone: 'Phone'
+  }
+};
+
+let lang = 'ka';
+try { const saved = localStorage.getItem('biddrive-lang'); if (saved === 'ka' || saved === 'en') lang = saved; } catch (e) {}
+
+function render() {
+  const d = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const v = d[el.dataset.t];
+    if (v === undefined) return;
+    if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v;
+  });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = d[el.dataset.tp] || ''; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  document.getElementById('c-phone').textContent = BIZ.phone;
+  document.getElementById('c-mail').textContent = BIZ.email;
+  if (!document.getElementById('f-result').hidden) buildMessage();
+}
+
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem('biddrive-lang', lang); } catch (e) {}
+  render();
+}));
+
+const form = document.getElementById('req-form');
+function buildMessage() {
+  const d = T[lang];
+  const v = id => document.getElementById(id).value.trim();
+  const sel = document.getElementById('f-budget');
+  const budget = sel.value ? sel.options[sel.selectedIndex].textContent + ' USD' : '';
+  const lines = [d.m_head, `${d.m_name}: ${v('f-name')}`, `${d.m_phone}: ${v('f-phone')}`];
+  if (v('f-car')) lines.push(`${d.m_car}: ${v('f-car')}`);
+  if (budget) lines.push(`${d.m_budget}: ${budget}`);
+  if (v('f-lot')) lines.push(`${d.m_lot}: ${v('f-lot')}`);
+  if (v('f-note')) lines.push(`${d.m_note}: ${v('f-note')}`);
+  const text = lines.join('\n');
+  document.getElementById('f-text').textContent = text;
+  const wa = document.getElementById('f-wa');
+  const num = BIZ.whatsapp.replace(/\D/g, '');
+  wa.hidden = !num;
+  if (num) wa.href = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+  return text;
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const err = document.getElementById('f-error');
+  if (!document.getElementById('f-name').value.trim() || !document.getElementById('f-phone').value.trim()) {
+    err.textContent = T[lang].err;
+    return;
+  }
+  err.textContent = '';
+  buildMessage();
+  const res = document.getElementById('f-result');
+  res.hidden = false;
+  res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+document.getElementById('f-copy').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  const text = document.getElementById('f-text').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = T[lang].r_copied;
+    setTimeout(() => { btn.textContent = T[lang].r_copy; }, 1800);
+  } catch (err) {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById('f-text'));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(range);
+  }
+});
+
+render();
+</script>
+
+</body>
+</html>
